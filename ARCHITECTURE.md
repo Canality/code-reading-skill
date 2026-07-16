@@ -1,85 +1,173 @@
-# Architecture Design
+# Architecture Design (v2)
 
-## Problem Statement
+## Problem Restatement
 
-Low-code users want to learn from open-source projects but lack the implicit "reading framework" that experienced developers use. The goal is to externalize this framework as an AI skill that can analyze any codebase and produce a structured, readable report.
+v1 的 SKILL.md 设计有一个根本假设错误：**把一个专家式的分析报告当作教学产品**。实际的测试暴露了三个问题：
 
-## Core Insight
+1. **信息不分级** — 输出中 "没有 symlink" 和 "BM25 搜索引擎" 被同等对待。低代码用户不知道也不关心什么是 symlink，这个信息对他毫无意义，反而制造噪音
+2. **教学逻辑反了** — v1 的 AI 是一个"答案贩卖机"：用户问一句，AI 吐一篇报告。真正的教学应该是：AI 站在小白视角**主动提问**，引导用户自己发现答案
+3. **一次给太多** — Structure → Flow → Quality 三层分析不能在一次对话中消化。像软件开发一样,理解项目也是 MVP → 迭代 → 再迭代的过程
 
-ui-ux-pro-max proves that expert intuition can be decomposed into structured, searchable dimensions. We apply the same pattern to code reading.
+## Core Insight (Reaffirmed)
 
-The expert developer's unconscious reading process:
-1. Scan directory structure → classify project type
-2. Identify tech stack from config files → activate relevant mental models
-3. Find entry points → trace execution flow
-4. Recognize patterns → map code to known solutions
-5. Evaluate quality → spot anti-patterns
+> **低代码用户缺少的不是技术文档，而是一个有经验的开发者坐在旁边，用手指着屏幕说 "你看这里，这个是核心，其他的都是辅助"**
 
-## Architecture
+这个"有经验的开发者"会：
+- 先告诉你项目大概做什么，能拿来干嘛（10 分钟）
+- 看到你困惑的眼神，主动问 "你是不是在想 token 是什么意思？"
+- 用比喻解释，而不是用术语堆砌
+- 不会一次性把整个架构图画给你，而是先画一个圈（核心），再画第二个圈（周边）
 
-### Phase 1: Lightweight (SKILL.md only)
+## New Design: Four Skills, Four Depths
 
-Pure AI-driven analysis. SKILL.md defines:
-- Analysis workflow steps
-- Dimension checklist
-- Output template
+```
+理解深度
 
-No custom scripts, no CSVs. AI uses its training knowledge + tool calls (Glob, Grep, Read) to analyze codebases.
+L4: 生态地图 ── "这个项目和谁有关？"
+      ↑ 知道核心 → 了解周边
+L3: 代码导览 ── "代码是怎么组织的？"
+      ↑ 知道核心 → 知道每一块做什么
+L2: 核心深入 ── "它是怎么做到的？"
+      ↑ 知道核心 → 理解核心
+L1: 项目概览 ── "这个项目是做什么的？"
+      ↑ 从零开始
+```
 
-### Phase 2: Reference Layer
+每个 Level 是一个独立的 skill，用户可以随时停下。每个 Level 都建立在前一个的基础上。
 
-Add `references/` with structured reading methodology:
-- How to classify project types
-- Common architecture pattern signatures
-- Framework detection rules
+| # | Skill 名称 | 解决的问题 | 用户学到什么程度就算够了 |
+|---|-----------|-----------|----------------------|
+| 1 | `code-reading` | 这个项目是做什么的？ | 能用一句话描述项目，知道核心文件夹是哪个，知道这个项目能解决什么问题 |
+| 2 | `code-reading-core` | 它是怎么做到的？ | 理解项目的核心概念（非术语！），知道为什么选择这种方案 |
+| 3 | `code-reading-tour` | 代码是怎么组织的？ | 知道每个目录管什么，知道核心文件是哪些，知道数据从哪里来到哪里去 |
+| 4 | `code-reading-ecosystem` | 它和谁有关系？ | 知道相关组件有哪些，知道这个项目在整个生态中的位置 |
 
-### Phase 3: Knowledge Bases
+## Teaching Philosophy
 
-Add `data/` CSVs for automated pattern matching:
-- `tech-stacks.csv`: File fingerprints per language/framework
-- `arch-patterns.csv`: Directory structure signatures
-- `design-patterns.csv`: Code pattern signatures
-- `reading-rules.csv`: Priority rules per project type
+### Principle 1: AI as Guide, Not Answer Machine
 
-### Phase 4: Scripts
+传统 AI: "这是项目结构...这是技术栈表...这是质量评估..."（用户: 😵）
 
-Add `scripts/` for automated scanning:
-- `scanner.py`: File system scanner + pattern matcher
-- `reporter.py`: Structured report formatter
-- `analyze.py`: CLI entry point
+新的 AI:
+```
+AI: "这个项目叫 ui-ux-pro-max。你能猜猜它是做什么的吗？提示：看文件夹名字。"
 
-## Three-Layer Analysis Model
+用户: "好像是做 UI 设计的？"
 
-Following the Primitive → Semantic → Component token model:
+AI: "对的。它主要做一件事：你告诉它你做什么类型的网站，它告诉你该用什么颜色、什么字体、什么布局。"
 
-| Token Layer | Code Reading Equivalent |
-|-------------|------------------------|
-| Primitive (raw values) | Files, imports, function signatures — the concrete code |
-| Semantic (purpose) | Architecture, patterns, data flow — what the code means |
-| Component (usage) | Quality, maintainability, security — how well it's built |
+AI: "在这个项目里，你看 .claude/skills/ 这个文件夹，它就是整个项目的核心。
+      其他文件夹其实都是帮它打包、分发的。就像一个餐厅 - 厨房是核心，外卖包装和配送是辅助。"
+```
 
-## The 7-Question Framework (from Real User Session Data)
+### Principle 2: Information Has Priority
 
-A low-code user reading an unfamiliar codebase naturally asks these questions in order.
-The skill must answer ALL of them — not just #1 and #2.
+每个信息点在被输出前，AI 必须先自问：
+- **对理解核心有帮助吗？** → 如果有，解释
+- **是技术细节吗？** → 如果用户没问，不提
+- **低代码用户看得懂吗？** → 如果不懂，用比喻翻译
 
-| # | Question | What the User Actually Needs |
-|---|----------|-----------------------------|
-| 1 | "这个项目的代码架构是什么?" | Global bird's-eye view, directory map, one-sentence summary |
-| 2 | "每个文件夹是做什么的?" | Per-directory responsibility explanation, why this organization |
-| 3 | "这个核心概念是什么? 为什么要这样设计?" | Abstract concepts translated to "what problem does this solve" |
-| 4 | "每个文件为什么存在? 没有会怎样?" | Existence reason + deletion consequence for each file |
-| 5 | "这是固定数据还是动态生成? 数据从哪来?" | Data source tracing — textbook example vs live engine |
-| 6 | "谁告诉谁该做什么? 控制流是怎样的?" | Instruction/control flow — which file commands which |
-| 7 | "同类组件还有哪些? 它们的职责边界是什么?" | Horizontal comparison — ecosystem view, component boundaries |
+例如：
+| 信息 | 重要吗？ | 该怎么呈现？ |
+|------|---------|------------|
+| 项目叫 ui-ux-pro-max | 是（核心） | 直接说 |
+| 它是一个 AI skill | 是（核心） | 解释"AI skill 就是给 AI 的说明书" |
+| 数据存在 CSV 文件里 | 重要（理解数据流） | 比喻："CSV 就像 Excel 表格，但更简单" |
+| 用了 BM25 搜索算法 | 不重要（对理解核心无帮助） | **不说**。除非用户问"怎么搜索的" |
+| 没使用 symlink | 完全不重要 | **绝对不说** |
+| CI 有 4 条 workflow | 边缘（质量评估时才相关） | 等到 Level 4 再提 |
 
-## Design Decisions
+### Principle 3: Progressive Discovery
 
-1. **Report organized by reading path, not by technical hierarchy** — Output follows the 7-question sequence, which mirrors how beginners actually explore code
-2. **Scan vs Search**: Unlike ui-ux-pro-max which searches a CSV, this skill must scan real code. The knowledge bases are used for *matching* (does this directory structure look like MVC?) not for *retrieval* (find me the best color).
+不是一股脑倒出全部分析结果，而是：
 
-2. **Multi-language by fingerprinting**: Before analysis, detect language from file extensions, config files, and directory conventions. Each language has different "entry point" rules.
+```
+第一轮对话: "这个项目只有一个核心文件夹 - .claude/skills/。你知道为什么吗？"
+           ↓ 用户回应后
+第二轮对话: "我发现一个关键词反复出现 - 'token'。你觉得它是什么？"
+           ↓ 用户回应后
+第三轮对话: "这个项目有个巧妙的设计，数据和代码是分开存放的。你看 data/ 和 scripts/..."
+```
 
-3. **Remote repos via git clone**: For GitHub URLs, temporarily clone to a temp directory. For local paths, analyze in place.
+### Principle 4: Concrete Over Abstract
 
-4. **Output: Structured markdown report**: The report is the product. It should be readable by a human and usable as context for further AI conversations.
+不是说 "使用了 search.py 作为 CLI 入口"，而是：
+
+"这个项目有个 search.py 文件，AI 就是通过它来搜索的。就像你去图书馆查书，不会一本一本翻，而是去电脑上搜索书名。"
+
+---
+
+## Skill Architecture
+
+### Level 1: `code-reading` — 项目概览
+
+**目标**: 用户在 5-10 分钟内知道项目是什么、能干嘛、核心在哪里
+
+**AI 的行为**:
+1. 扫描项目，提取一句话概述 + 核心文件夹
+2. 用对话方式呈现（不是表格、不是报告）
+3. 主动提问引导用户思考
+4. 用比喻解释
+
+**输出格式**: 对话式，非结构化报告。如：
+```
+我看了这个项目，它可以被总结成一句话：
+"这是一个帮 AI 做设计决策的工具——你告诉它做什么类型的网站，它告诉你用什么颜色和字体。"
+
+这个项目最核心的部分在 .claude/skills/ 目录。就像是这家餐厅的厨房。
+其他文件夹（cli/、src/）都是在帮厨房打包外卖。
+
+如果你只记住一件事，就是：.claude/skills/ui-ux-pro-max/SKILL.md 是核心文件。
+它就像一份说明书，告诉 AI 什么时候该搜索颜色、什么时候该搜索字体。
+
+想继续了解它是怎么做到的吗？还是你有其他想知道的？
+```
+
+### Level 2: `code-reading-core` — 核心深入
+
+**目标**: 用户理解核心机制和关键概念（非术语！）
+
+**AI 的行为**:
+1. 识别项目中的高频抽象概念
+2. 对每个概念：发现它 → 解释它 → 用例子说明它 → 问用户是否理解
+3. 追踪一条完整的"用户操作 → 系统响应"路径
+
+**示例对话节奏**:
+```
+"我注意到 SKILL.md 里反复出现一个词：'token'。你有没有注意到？
+
+其实 token 在这里的意思很简单：就像你用 CSS 写 color: red，这个 'red' 就是一个
+token。只不过这个项目把颜色分了三层：最底层的具体值（#FF0000）、中间层的用途
+（primary-color）、最上层的具体使用（button-bg）。
+
+这三层的好处是：如果你想把所有按钮从红色改成蓝色，只需要改一次。"
+```
+
+### Level 3: `code-reading-tour` — 代码导览
+
+**目标**: 用户知道每个目录做什么，核心文件有哪些，数据怎么流
+
+**AI 的行为**:
+1. 按重要性排序介绍目录和文件
+2. 用"如果没有这个文件"的方式说明职责
+3. 画简化的数据流
+
+### Level 4: `code-reading-ecosystem` — 生态地图
+
+**目标**: 用户知道这个项目在什么样的生态中，和什么东西有关
+
+**AI 的行为**:
+1. 列出相关组件（兄弟模块、外部依赖）
+2. 画边界：哪个组件管什么
+3. 评估质量（测试、CI）——用用户能理解的语言
+
+---
+
+## Design Decisions (Updated from v1)
+
+1. **对话，不是报告** — 输出是引导式对话，不是结构化文档。报告是对话的结晶，不是对话的前提
+2. **重要性排序** — 每个信息点先过一遍过滤器：是否帮助理解核心？低代码用户看得懂吗？
+3. **渐进深入** — 四个 Level 可以独立使用，也可以逐层深入。用户随时可以停下
+4. **比喻优于术语** — "就像餐厅的厨房" → "就像 Excel 表格但更简单" → "就像你改一个变量，所有用到的地方都跟着变"
+5. **AI 主动提问** — 不等待用户说"继续"，而是主动问"你想了解它是怎么实现的吗？" "你注意到 token 这个词了吗？"
+6. **先核心后周边** — 第一次对话只给 MVP（核心文件夹 + 一句话概述），用户要求再深入

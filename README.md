@@ -1,60 +1,112 @@
 # Code Reading Skill
 
-AI-powered codebase reading companion for low-code users. Helps you understand any GitHub project by structurally analyzing its architecture, patterns, and design decisions.
+一个教低代码用户**读懂开源项目**的 AI 技能。不是生成技术报告——而是像一个坐在你旁边的有经验的开发者，用手指着屏幕，一步一步带你认识一个陌生项目的代码。
 
-## Status
+## 这不是什么
 
-Early design phase. Project scaffolded on 2026-07-15, detailed development TBD.
+- ❌ 不是代码文档自动生成器
+- ❌ 不是技术栈扫描工具
+- ❌ 不是给专业开发者看的架构分析报告
 
-## Core Design Insight
+## 这是什么
 
-This project was born from analyzing [ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). The key insight is:
+一个**对话式教学系统**。它分四个层级，像软件版本迭代一样，让你从零开始逐层理解一个陌生项目：
 
-> **Expert developers have an invisible thinking chain when reading unfamiliar code. Low-code users don't. This skill externalizes that chain.**
+```
+L1: 项目概览 ── "这个项目是做什么的？" (5分钟)
+    └─ 一句话概述 + 核心文件夹 + 能拿来干嘛
 
-The thinking chain was discovered by observing a real beginner's learning path through a complex project. It consists of 7 questions, asked in natural order:
+L2: 核心深入 ── "它是怎么做到的？" (10分钟)
+    └─ 核心概念 + 为什么这样设计 + 一条完整调用链
 
-1. What is this project? (overview)
-2. What does each directory do? (organization)
-3. What do these terms mean, and why this design? (concept translation)
-4. Why does each file exist? What breaks without it? (dependency reasoning)
-5. Where does the data come from — static or dynamic? (data source tracing)
-6. Who tells who to do what? (control flow)
-7. What are the related parts, and what are their boundaries? (ecosystem mapping)
+L3: 代码导览 ── "代码是怎么组织的？" (15分钟)
+    └─ 每个目录做什么 + 核心文件职责 + 数据流
 
-## Architecture
+L4: 生态地图 ── "它和谁有关系？" (10分钟)
+    └─ 相关组件 + 上下依赖 + 代码质量
+```
+
+每个层级都是独立对话。你可以在任何一层停下来——学到的东西已经够用了。
+
+## 和别的"代码分析"工具有什么不同
+
+| 传统工具会告诉你 | 我们会这样告诉你 |
+|----------------|-----------------|
+| "使用了 BM25 + Regex 混合搜索引擎" | "它搜索的方式就像图书馆的电脑——你输入关键词，它帮你找到最相关的设计建议" |
+| "无 symlink，保证 Windows 兼容性" | *(根本不提——这对理解项目核心没有帮助)* |
+| "CSV_CONFIG 定义了 10 个搜索域" | "这个表格就像一个菜单，每一行告诉你'如果你是做电商网站，推荐用这个颜色'" |
+| 吐一篇 10 页报告 | "你觉得这个文件夹可能是做什么的？提示：看它的名字" |
+
+## 设计原则
+
+1. **信息有轻重** — 帮助理解核心的才说，无关的技术细节不提
+2. **AI 主动引导** — 不等你问，AI 会站在你的角度主动提问："你注意到 token 这个词了吗？"
+3. **用比喻，不用术语** — "就像餐厅的厨房"、"就像 Excel 表格，但更简单"
+4. **渐进深入，不是一次倒完** — MVP → 深入 → 全景
+5. **核心优先** — 先指出最重要的文件和文件夹，其他的都是辅助
+
+## 安装和使用
+
+把 `.claude/skills/code-reading/` 目录复制到你的项目的 `.claude/skills/` 目录下。
+
+然后启动 Claude Code，在对话中输入：
+
+```
+用 code-reading 分析 https://github.com/xxx/yyy
+```
+
+或者在当前项目目录下：
+
+```
+用 code-reading 分析这个项目
+```
+
+### 分 Level 使用
+
+你也可以直接跳到想了解的层级：
+
+```
+用 code-reading-core 分析这个项目的核心机制
+用 code-reading-tour 带我了解代码的目录结构
+用 code-reading-ecosystem 看看这个项目的周边生态
+```
+
+## 项目架构
 
 ```
 code-reading-skill/
-├── README.md                          ← This file
-├── ARCHITECTURE.md                    ← Architecture design doc
-├── CONVERSATION_SUMMARY.md            ← Full ideation session record + learning path data
-└── .claude/
-    └── skills/
-        └── code-reading/
-            ├── SKILL.md               ← AI skill definition (7-question workflow)
-            ├── data/                  ← Knowledge bases (Phase 3)
-            ├── scripts/               ← Analysis + scanner scripts (Phase 4)
-            ├── references/            ← Methodology references (Phase 2)
-            │   └── reading-guide.md
-            └── templates/             ← Output templates
-                └── report.md          ← Structured report (7-question format)
+├── README.md                    ← 你在看这个
+├── ARCHITECTURE.md              ← 设计理念和架构说明
+├── CONVERSATION_SUMMARY.md      ← 项目诞生的对话记录
+│
+└── .claude/skills/
+    ├── code-reading/            ← L1: 项目概览
+    │   ├── SKILL.md             ← AI 行为定义
+    │   ├── references/          ← 阅读方法论文档
+    │   ├── data/                ← 知识库 (技术栈指纹、架构模式等)
+    │   ├── scripts/             ← 文件扫描脚本
+    │   └── templates/           ← (保留) 结构化报告模板
+    │
+    ├── code-reading-core/       ← L2: 核心深入 (待构建)
+    ├── code-reading-tour/       ← L3: 代码导览 (待构建)
+    └── code-reading-ecosystem/  ← L4: 生态地图 (待构建)
 ```
 
-## Design Principles
+## 路线图
 
-1. **Output follows reading path, not technical hierarchy** — Report mirrors how beginners explore, not how experts document
-2. **Concept translation over terminology** — Every abstract term gets a "what problem does this solve" explanation
-3. **"Why" over "what"** — Directory maps include responsibility reasoning; file lists include deletion consequences
-4. **Data source classification** — Every file is tagged as static-reference / dynamic-data / generated-output / executable
-5. **Light first, then heavy** — Phase 1 = pure SKILL.md + AI reasoning; Phase 2 = references; Phase 3 = CSV knowledge bases; Phase 4 = automated scanners
+- [x] 构思 & 7 问题框架 (2026-07-15)
+- [x] 项目脚手架 (2026-07-15)
+- [x] Phase 1-4: SKILL.md + references + data + scripts (2026-07-16)
+- [x] 端到端测试 (ui-ux-pro-max-skill 项目)
+- [x] v1 架构批判性反思 — 报告模式不适用教学场景
+- [x] v2 架构重设计 — 四层渐进对话模型
+- [ ] 重构 L1 SKILL.md — 从"分析报告"改为"对话引导"
+- [ ] 构建 L2 code-reading-core skill
+- [ ] 构建 L3 code-reading-tour skill
+- [ ] 构建 L4 code-reading-ecosystem skill
+- [ ] 用真实低代码用户做端到端测试
 
-## Roadmap
+## 相关资源
 
-- [x] Ideation & learning path discovery (2026-07-15)
-- [x] 7-question framework defined
-- [x] Project scaffold (2026-07-15)
-- [x] Phase 1: Complete SKILL.md + report template (2026-07-16)
-- [x] Phase 2: Build references/ methodology docs (2026-07-16)
-- [x] Phase 3: Build data/ knowledge bases (2026-07-16)
-- [x] Phase 4: Build scripts/ automated scanners (2026-07-16)
+- [CONVERSATION_SUMMARY.md](CONVERSATION_SUMMARY.md) — 这个项目是怎么从一次代码分析对话中诞生的
+- [ARCHITECTURE.md](ARCHITECTURE.md) — 完整的设计哲学和架构决策记录
