@@ -1,0 +1,38 @@
+project_type,priority,rule,category,description
+any,1,readme_first,entry,Always read README.md first — it contains the project's self-description and often a quickstart that reveals the entry point
+any,2,config_second,entry,Read the primary config file second (package.json/go.mod/pyproject.toml/Cargo.toml) — it names the framework, scripts, and dependencies
+any,3,entry_point_third,entry,Find and read the entry point file — this is where execution starts and where the major components are wired together
+any,4,directory_map,structure,Map every top-level directory to a responsibility. If a directory name is ambiguous, read one file inside it
+any,5,import_count,structure,Files with the most imports (imported_by count) are the project's core abstractions — analyze those first
+any,6,god_file_warning,quality,Any file over 500 lines deserves a note about potential over-responsibility
+any,7,test_existence,quality,Check if tests exist. Zero tests is a meaningful signal about project maturity
+any,8,ci_presence,quality,Check for CI config. No CI means no automated quality gates
+web-frontend,1,router_first,entry,Read the router config first — it IS the application structure. Each route maps to a page component
+web-frontend,2,component_tree,structure,Map the component tree from pages → layouts → components → primitives
+web-frontend,3,state_management,data,Identify state management: Context/Redux/Zustand for React, Pinia for Vue, stores for Svelte
+web-frontend,4,api_calls,data,Trace API calls: react-query/swr/fetch in useEffect → what endpoints are hit? What data shapes return?
+web-backend,1,router_first,entry,Read the route definitions first — they ARE the API contract. Every route reveals a capability
+web-backend,2,middleware_chain,flow,Middleware order IS execution order. Auth → parsing → validation → handler → response
+web-backend,3,db_schema,data,Find the database schema or ORM models. The data model often predates the API and constrains it
+web-backend,4,error_handling,quality,How are errors handled? Global error handler? Try-catch in every controller? Error middleware?
+cli,1,command_list,entry,Run the CLI with --help or read the command definitions. Each subcommand = one capability
+cli,2,arg_parsing,structure,Identify the argument parser (commander/cobra/clap). It defines what inputs the CLI accepts
+cli,3,config_loading,data,Find config file loading. CLIs often read from .rc files, env vars, or CLI flags in priority order
+cli,4,stdin_stdout,flow,Check if the CLI supports piping. Can it read from stdin? Does it write structured output to stdout?
+library,1,public_api,entry,Read the main export file (index.ts/lib.rs/src/__init__.py). Only exported symbols matter
+library,2,types_first,structure,Read type definitions before implementation. Types document WHAT; implementation documents HOW
+library,3,zero_deps,quality,Check dependency count. Good libraries minimize dependencies to avoid version conflicts for consumers
+library,4,examples,docs,Look for examples/ directory or example code in README. Examples are often better docs than API references
+monorepo,1,workspace_config,entry,Read workspace config (pnpm-workspace/turbo.json/nx.json/lerna.json) — it defines the monorepo topology
+monorepo,2,shared_package,structure,Analyze the shared/common package first — other packages depend on it, so its types/utilities are foundational
+monorepo,3,dependency_graph,structure,Map which packages depend on which. A package that depends on nothing is likely foundational
+monorepo,4,build_order,flow,Check build dependencies. Build order often reveals the data flow direction
+mobile,1,entry_screen,entry,Find the initial screen/route (App.tsx, App.js, main.dart, ContentView.swift). It sets up navigation
+mobile,2,navigation,flow,Map navigation structure: tabs, stacks, modals. Navigation IS the app structure on mobile
+mobile,3,platform_splits,structure,Check for platform-specific code (.ios.ts/.android.ts, ios/ and android/ dirs). Note what differs per platform
+mobile,4,native_modules,data,Identify native module usage (camera, location, storage). These are the edges where the JS/native bridge matters
+ai-skill,1,skill_md_is_main,entry,"SKILL.md is the ""main function"" for an AI skill. It tells the AI what to do, when, and how"
+ai-skill,2,references_are_textbook,data,references/ files are static textbook material — the AI reads them to learn concepts, not to make decisions
+ai-skill,3,scripts_are_engine,flow,"scripts/ are the decision engine — SKILL.md tells the AI to RUN scripts, not to read them for data"
+ai-skill,4,data_is_knowledge,data,data/ CSVs are searchable knowledge bases — scripts query them dynamically based on user input
+ai-skill,5,templates_are_output,data,templates/ define output structure. They separate format from content

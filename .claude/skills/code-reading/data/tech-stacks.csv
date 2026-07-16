@@ -1,0 +1,26 @@
+language,config_files,entry_point_patterns,framework_indicators,test_file_patterns,build_output_patterns
+javascript,package.json,src/index.js;index.js;src/main.js;server.js,"express;koa;fastify;hapi;next in package.json","*.test.js;*.spec.js;__tests__/;test/;tests/",dist/;build/;.next/
+typescript,tsconfig.json;package.json,src/index.ts;src/main.ts;src/app.ts;server.ts,"express;koa;fastify;hapi;next;nest in package.json","*.test.ts;*.spec.ts;__tests__/;test/;tests/",dist/;build/;.next/
+react,package.json (react in deps),src/index.tsx;src/main.tsx;src/App.tsx,"react-router;next;remix;gatsby in package.json","*.test.tsx;*.spec.tsx;__tests__/",dist/;build/;.next/;out/
+vue,package.json (vue in deps),src/main.ts;src/App.vue;src/index.ts,"vue-router;nuxt;pinia;vuetify in package.json","*.test.ts;*.spec.ts;__tests__/",dist/;build/;.output/
+nextjs,package.json (next in deps);next.config.*,app/page.tsx;pages/index.tsx;app/layout.tsx,"next-auth;next-intl in package.json","*.test.ts;*.spec.ts;__tests__/",.next/;out/
+go,go.mod,cmd/*/main.go;main.go,"gin;echo;fiber;chi;cobra in go.mod","*_test.go",dist/;bin/;build/
+python,pyproject.toml;requirements.txt;setup.py;setup.cfg,main.py;app.py;manage.py;__main__.py;cli.py,"fastapi;flask;django;pydantic;click in requirements or pyproject","test_*.py;*_test.py;tests/;test/",dist/;build/;__pycache__/
+django,pyproject.toml (django in deps);manage.py,manage.py;wsgi.py;asgi.py;urls.py,settings.py;INSTALLED_APPS,"test_*.py;tests/;test/",static/;media/;staticfiles/
+fastapi,pyproject.toml (fastapi in deps),main.py;app.py;app/main.py,"pydantic;uvicorn;sqlalchemy;alembic in deps","test_*.py;tests/;test/",-
+rust,Cargo.toml,src/main.rs;src/lib.rs,"actix;axum;tokio;serde;clap in Cargo.toml","tests/;*_test.rs",target/
+java,pom.xml;build.gradle;build.gradle.kts;settings.gradle,src/main/java/*/Application.java;src/main/java/*/Main.java,"spring-boot;spring;quarkus;micronaut in pom or gradle","*Test.java;*Tests.java;src/test/",target/;build/
+spring-boot,pom.xml (spring-boot in deps);build.gradle,src/main/java/*/Application.java,"spring-boot-starter-web;spring-boot-starter-data in deps","*Test.java;*Tests.java;src/test/",target/
+kotlin,build.gradle.kts;settings.gradle.kts;build.gradle,src/main/kotlin/*/Application.kt;src/main/kotlin/*/Main.kt,"ktor;spring-boot;kotlinx in build.gradle","*Test.kt;*Tests.kt;src/test/",target/;build/
+ruby,Gemfile,config.ru;app.rb;bin/rails;lib/*.rb,"rails;sinatra;rspec;minitest in Gemfile","*_spec.rb;*_test.rb;spec/;test/",-
+rails,Gemfile (rails in deps),config.ru;bin/rails;config/routes.rb,"activerecord;actionpack in Gemfile","spec/;test/",public/;tmp/
+php,composer.json,public/index.php;web/index.php;index.php;src/*.php,"laravel;symfony;slim;laminas in composer.json","*Test.php;tests/;test/",vendor/;public/
+laravel,composer.json (laravel in deps),public/index.php;routes/web.php;artisan,"eloquent;blade;artisan","tests/;test/",public/;storage/
+csharp,.csproj;.sln,Program.cs;Startup.cs,"asp.net;entity framework;blazor in csproj","*Tests.cs;*Test.cs;Tests/",bin/;obj/
+cpp,CMakeLists.txt;Makefile,src/main.cpp;src/main.c;main.cpp;main.c,"qt;boost;opencv;catch2 in CMakeLists","*_test.cpp;*_test.c;tests/;test/",build/;bin/;out/
+swift,Package.swift;*.xcodeproj;*.xcworkspace,Sources/main.swift;Sources/*/main.swift,"vapor;kitura;swiftui in Package.swift","*Tests/;Tests/;Test/",.build/;DerivedData/
+dart,pubspec.yaml,lib/main.dart;bin/main.dart,"flutter;angular;shelf in pubspec.yaml","*_test.dart;test/;tests/",build/;.dart_tool/
+flutter,pubspec.yaml (flutter in deps),lib/main.dart,"flutter;provider;bloc;riverpod in pubspec.yaml","test/;test/*_test.dart",build/;.dart_tool/
+elixir,mix.exs,lib/*.ex;lib/*/application.ex,"phoenix;ecto;absinthe in mix.exs","test/;*_test.exs",_build/;deps/
+deno,deno.json;deno.jsonc;deno.json,main.ts;mod.ts;server.ts,"oak;fresh;hono in import_map or deps","*_test.ts;*_test.js",-
+svelte,package.json (svelte in deps),src/main.ts;src/app.html;src/routes,"sveltekit;vite in package.json","*.test.ts;*.spec.ts;__tests__/",build/;.svelte-kit/
